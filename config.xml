@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="com.smartcrm.app" version="1.0.0" xmlns="http://www.w3.org/ns/widgets">
+  <name>SmartCRM</name>
+  <description>SmartCRM Cordova App</description>
+  <author email="rkalidosskumar@gmail.com">SmartCRM</author>
+  <content src="index.html" />
+
+  <!-- App preferences -->
+  <preference name="Fullscreen" value="false" />
+  <preference name="android-minSdkVersion" value="24" />
+  <preference name="orientation" value="portrait" />
+  <preference name="DisallowOverscroll" value="true" />
+  <preference name="StatusBarBackgroundColor" value="#000000" />
+
+  <!-- Modern SplashScreen API (for Cordova Android 14+) -->
+  <preference name="AndroidWindowSplashScreenAnimatedIcon" value="resources/android/icon/splash_logo.png" />
+  <preference name="AndroidWindowSplashScreenBackground" value="#ffffff" />
+  <preference name="AndroidWindowSplashScreenFadeOutDuration" value="800" />
+  <preference name="AndroidWindowSplashScreenAutoHide" value="true" />
+
+  <!-- Plugins -->
+  <plugin name="cordova-plugin-camera" spec="^6.0.0" />
+  <plugin name="cordova-plugin-file" spec="^7.0.0" />
+  <plugin name="cordova-plugin-filepath" spec="^1.6.0" />
+  <plugin name="cordova-plugin-splashscreen" spec="^6.0.0" />
+  <plugin name="cordova-plugin-statusbar" spec="^3.0.0" />
+  <plugin name="cordova-plugin-x-socialsharing" spec="^6.0.3" />
+  <plugin name="cordova-plugin-sms" spec="^1.0.0" />
+
+  <!-- Android Platform Settings -->
+  <platform name="android">
+    <!-- App icons -->
+    <icon density="ldpi" src="resources/android/icon/drawable-ldpi-icon.png" />
+    <icon density="mdpi" src="resources/android/icon/drawable-mdpi-icon.png" />
+    <icon density="hdpi" src="resources/android/icon/drawable-hdpi-icon.png" />
+    <icon density="xhdpi" src="resources/android/icon/drawable-xhdpi-icon.png" />
+    <icon density="xxhdpi" src="resources/android/icon/drawable-xxhdpi-icon.png" />
+    <icon density="xxxhdpi" src="resources/android/icon/drawable-xxxhdpi-icon.png" />
+    <allow-intent href="market:*" />
+  </platform>
+</widget>

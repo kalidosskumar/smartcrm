@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Customer Details - SmartCRM</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f5f8fa;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background: #007bff;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .container {
+      padding: 20px;
+    }
+
+    h2 {
+      color: #007bff;
+      margin-bottom: 10px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button.delete {
+      background: #dc3545;
+    }
+
+    .investment-section, .reminder-section {
+      background: #fff;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      margin-top: 15px;
+    }
+
+    .investment-card {
+      background: #f9f9f9;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      background: #fff;
+      border-top: 1px solid #ccc;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+    }
+
+    .bottom-nav button {
+      background: none;
+      border: none;
+      color: #007bff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>👤 Customer Details</header>
+
+  <div class="container">
+    <h2>Customer Info</h2>
+    <input type="text" id="cName" placeholder="Customer Name">
+    <input type="text" id="cPhone" placeholder="Phone Number">
+    <input type="email" id="cEmail" placeholder="Email">
+    <select id="cStatus">
+      <option value="Active">Active</option>
+      <option value="Inactive">Inactive</option>
+      <option value="Pending">Pending</option>
+    </select>
+    <input type="date" id="cLastContact">
+
+    <button onclick="saveCustomer()">💾 Save Changes</button>
+
+    <!-- Investment Section -->
+    <div class="investment-section">
+      <h2>💰 Investments</h2>
+      <div id="investmentList"></div>
+
+      <input type="number" id="invAmount" placeholder="Amount (₹)">
+      <input type="text" id="invPlan" placeholder="Plan / Product">
+      <input type="date" id="invDate">
+      <button onclick="addInvestment()">➕ Add Investment</button>
+    </div>
+
+    <!-- Reminder Section -->
+    <div class="reminder-section">
+      <h2>🔔 Reminders</h2>
+      <div id="reminderList"></div>
+
+      <input type="date" id="remDate">
+      <textarea id="remNote" placeholder="Follow-up note..."></textarea>
+      <button onclick="addReminder()">➕ Add Reminder</button>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button onclick="goHome()">🏠 Home</button>
+    <button onclick="goAnalytics()">📊 Analytics</button>
+    <button onclick="goReminders()">⏰ Reminders</button>
+    <button onclick="logout()">🚪 Logout</button>
+  </div>
+
+  <script>
+    if (localStorage.getItem('loggedIn') !== 'true') {
+      window.location.href = 'index.html';
+    }
+
+    let currentCustomerIndex = localStorage.getItem('currentCustomerIndex');
+    let customers = JSON.parse(localStorage.getItem('smartcrmCustomers')) || [];
+
+    const nameInput = document.getElementById('cName');
+    const phoneInput = document.getElementById('cPhone');
+    const emailInput = document.getElementById('cEmail');
+    const statusInput = document.getElementById('cStatus');
+    const lastContactInput = document.getElementById('cLastContact');
+    const investmentList = document.getElementById('investmentList');
+    const reminderList = document.getElementById('reminderList');
+
+    function loadCustomer() {
+      if (currentCustomerIndex === null || !customers[currentCustomerIndex]) {
+        alert("No customer selected.");
+        window.location.href = 'home.html';
+        return;
+      }
+      const c = customers[currentCustomerIndex];
+      nameInput.value = c.name;
+      phoneInput.value = c.phone;
+      emailInput.value = c.email || '';
+      statusInput.value = c.status || 'Active';
+      lastContactInput.value = c.lastContact || '';
+      renderInvestments(c.investments || []);
+      renderReminders(c.reminders || []);
+    }
+
+    function saveCustomer() {
+      const c = customers[currentCustomerIndex];
+      c.name = nameInput.value;
+      c.phone = phoneInput.value;
+      c.email = emailInput.value;
+      c.status = statusInput.value;
+      c.lastContact = lastContactInput.value;
+      localStorage.setItem('smartcrmCustomers', JSON.stringify(customers));
+      alert('Customer updated!');
+    }
+
+    // 💰 Investment Functions
+    function addInvestment() {
+      const amount = document.getElementById('invAmount').value;
+      const plan = document.getElementById('invPlan').value;
+      const date = document.getElementById('invDate').value;
+
+      if (!amount || !plan || !date) {
+        alert("Please fill all investment details.");
+        return;
+      }
+
+      const c = customers[currentCustomerIndex];
+      if (!c.investments) c.investments = [];
+      c.investments.push({ amount, plan, date });
+
+      localStorage.setItem('smartcrmCustomers', JSON.stringify(customers));
+      renderInvestments(c.investments);
+      document.getElementById('invAmount').value = '';
+      document.getElementById('invPlan').value = '';
+      document.getElementById('invDate').value = '';
+    }
+
+    function renderInvestments(investments) {
+      investmentList.innerHTML = '';
+      if (investments.length === 0) {
+        investmentList.innerHTML = '<p style="color:#777;">No investments added.</p>';
+        return;
+      }
+      investments.forEach((inv, i) => {
+        const div = document.createElement('div');
+        div.className = 'investment-card';
+        div.innerHTML = `
+          <p>💰 ₹${inv.amount} | ${inv.plan}</p>
+          <p>📅 ${inv.date}</p>
+          <button class="delete" onclick="deleteInvestment(${i})">Delete</button>
+        `;
+        investmentList.appendChild(div);
+      });
+    }
+
+    function deleteInvestment(i) {
+      const c = customers[currentCustomerIndex];
+      c.investments.splice(i, 1);
+      localStorage.setItem('smartcrmCustomers', JSON.stringify(customers));
+      renderInvestments(c.investments);
+    }
+
+    // 🔔 Reminder Functions
+    function addReminder() {
+      const date = document.getElementById('remDate').value;
+      const note = document.getElementById('remNote').value;
+      if (!date || !note) {
+        alert("Please enter date and note.");
+        return;
+      }
+      const c = customers[currentCustomerIndex];
+      if (!c.reminders) c.reminders = [];
+      c.reminders.push({ date, note });
+      localStorage.setItem('smartcrmCustomers', JSON.stringify(customers));
+      renderReminders(c.reminders);
+      document.getElementById('remDate').value = '';
+      document.getElementById('remNote').value = '';
+    }
+
+    function renderReminders(reminders) {
+      reminderList.innerHTML = '';
+      if (reminders.length === 0) {
+        reminderList.innerHTML = '<p style="color:#777;">No reminders yet.</p>';
+        return;
+      }
+      reminders.forEach((r, i) => {
+        const div = document.createElement('div');
+        div.className = 'investment-card';
+        div.innerHTML = `
+          <p>📅 ${r.date}</p>
+          <p>📝 ${r.note}</p>
+          <button class="delete" onclick="deleteReminder(${i})">Delete</button>
+        `;
+        reminderList.appendChild(div);
+      });
+    }
+
+    function deleteReminder(i) {
+      const c = customers[currentCustomerIndex];
+      c.reminders.splice(i, 1);
+      localStorage.setItem('smartcrmCustomers', JSON.stringify(customers));
+      renderReminders(c.reminders);
+    }
+
+    // 🔄 Navigation
+    function goHome() { window.location.href = 'home.html'; }
+    function goAnalytics() { window.location.href = 'analytics.html'; }
+    function goReminders() { window.location.href = 'reminders.html'; }
+    function logout() {
+      localStorage.removeItem('loggedIn');
+      window.location.href = 'index.html';
+    }
+
+    loadCustomer();
+  </script>
+</body>
+</html>

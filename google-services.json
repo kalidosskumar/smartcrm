@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "798343229281",
+    "project_id": "smartcrm-edf5a",
+    "storage_bucket": "smartcrm-edf5a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:798343229281:android:66e6ae282aa34ebc32df20",
+        "android_client_info": {
+          "package_name": "com.smartcrm.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA2waLWkYjXaho7fF26rSya7sYrXOV5G_Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Add Customer - SmartCRM</title>
+
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js"></script>
+
+<!-- Firebase Initialization -->
+<script src="js/firebase-init.js"></script>
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>Add Customer</h1>
+  </header>
+
+  <div class="form-container">
+    <label>Name</label>
+    <input type="text" id="name" placeholder="Customer Name">
+
+    <label>Phone</label>
+    <input type="text" id="phone" placeholder="Phone Number">
+
+    <label>Status</label>
+    <select id="status">
+      <option value="Active">Active</option>
+      <option value="Pending">Pending</option>
+      <option value="Inactive">Inactive</option>
+    </select>
+
+    <label>Last Contact Date</label>
+    <input type="date" id="lastContact">
+
+    <button onclick="saveCustomer()">💾 Save Customer</button>
+    <button onclick="window.location.href='customerList.html'">📋 View Customers</button>
+  </div>
+
+  <script src="js/customers.js"></script>
+</body>
+</html>

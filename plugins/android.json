@@ -1,0 +1,42 @@
+{
+  "prepare_queue": {
+    "installed": [],
+    "uninstalled": []
+  },
+  "config_munge": {
+    "files": {}
+  },
+  "installed_plugins": {
+    "cordova-plugin-camera": {
+      "ANDROIDX_CORE_VERSION": "1.6.+",
+      "PACKAGE_NAME": "com.smartcrm.app"
+    },
+    "cordova-plugin-file": {
+      "ANDROIDX_WEBKIT_VERSION": "1.4.0",
+      "PACKAGE_NAME": "com.smartcrm.app"
+    },
+    "cordova-plugin-filepath": {
+      "PACKAGE_NAME": "com.smartcrm.app"
+    },
+    "cordova-plugin-sms": {
+      "PACKAGE_NAME": "com.smartcrm.app"
+    },
+    "cordova-plugin-x-socialsharing": {
+      "PACKAGE_NAME": "com.smartcrm.app"
+    },
+    "cordova-plugin-statusbar": {
+      "PACKAGE_NAME": "com.smartcrm.app"
+    },
+    "cordova-plugin-filechooser": {
+      "PACKAGE_NAME": "com.smartcrm.app"
+    },
+    "cordova-plugin-splashscreen": {
+      "PACKAGE_NAME": "com.smartcrm.app"
+    }
+  },
+  "dependent_plugins": {
+    "es6-promise-plugin": {
+      "PACKAGE_NAME": "com.smartcrm.app"
+    }
+  }
+}

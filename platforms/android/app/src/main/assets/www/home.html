@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>SmartCRM Dashboard</title>
+
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js"></script>
+
+<!-- Firebase Initialization -->
+<script src="js/firebase-init.js"></script>
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>🏠 SmartCRM Dashboard</h1>
+  </header>
+
+  <main>
+    <div id="summary">
+      <div class="card blue">📋 Total Customers <span id="totalCount">0</span></div>
+      <div class="card green">🟢 Active <span id="activeCount">0</span></div>
+      <div class="card red">🔴 Inactive <span id="inactiveCount">0</span></div>
+      <div class="card yellow">🕒 Follow-ups <span id="followupCount">0</span></div>
+    </div>
+
+    <div class="btn-group">
+      <button onclick="window.location.href='customerList.html'">👥 View Customers</button>
+      <button onclick="window.location.href='addCustomer.html'">➕ Add Customer</button>
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="home.html">🏠 Home</a>
+    <a href="reminders.html">⏰ Reminders</a>
+    <a href="analytics.html">📊 Analytics</a>
+    <a href="settings.html">⚙️ Settings</a>
+    <a href="#" onclick="logout()">🚪 Logout</a>
+  </nav>
+
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

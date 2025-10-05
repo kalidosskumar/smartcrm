@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Customer List - SmartCRM</title>
+
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js"></script>
+
+<!-- Firebase Initialization -->
+<script src="js/firebase-init.js"></script>
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>Customer List</h1>
+  </header><!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Customer List - SmartCRM</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f5f7fa;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #0078d7;
+      color: white;
+      text-align: center;
+      padding: 15px 0;
+      font-size: 22px;
+      font-weight: bold;
+    }
+    .btn-group {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px;
+      flex-wrap: wrap;
+    }
+    .btn-group button, input[type="file"] {
+      background-color: #0078d7;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 5px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-group button:hover {
+      background-color: #005fa3;
+    }
+    #customerList {
+      padding: 10px;
+    }
+    .customer-card {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      margin: 10px;
+      padding: 15px;
+    }
+    .customer-header {
+      font-weight: bold;
+      font-size: 16px;
+      margin-bottom: 5px;
+    }
+    .customer-phone {
+      color: #555;
+      margin-bottom: 10px;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .actions button {
+      flex: 1;
+      border: none;
+      border-radius: 5px;
+      padding: 8px 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .whatsapp { background: #25D366; color: white; }
+    .call { background: #0078d7; color: white; }
+    .reminder { background: #ffb300; color: white; }
+    .details { background: #555; color: white; }
+  </style>
+</head>
+<body>
+
+  <header>📋 Customer List</header>
+
+  <div class="btn-group">
+    <button onclick="exportToCSV()">📤 Export CSV</button>
+    <input type="file" id="csvFile" accept=".csv" onchange="importFromCSV(event)">
+    <button onclick="window.location.href='addCustomer.html'">➕ Add Customer</button>
+  </div>
+
+  <div id="customerList"></div>
+
+  <script>
+    // Dummy customer data (replace later with Firestore or localStorage)
+    const customers = JSON.parse(localStorage.getItem('customers') || '[]');
+
+    function renderCustomers() {
+      const list = document.getElementById('customerList');
+      list.innerHTML = '';
+
+      if (customers.length === 0) {
+        list.innerHTML = '<p style="text-align:center;color:#666;">No customers added yet.</p>';
+        return;
+      }
+
+      customers.forEach((c, i) => {
+        const div = document.createElement('div');
+        div.className = 'customer-card';
+        div.innerHTML = `
+          <div class="customer-header">👤 ${c.name || 'Unnamed Customer'}</div>
+          <div class="customer-phone">📞 ${c.phone || 'No number'}</div>
+          <div class="actions">
+            <button class="whatsapp" onclick="sendWhatsApp('${c.phone}')">WhatsApp</button>
+            <button class="call" onclick="makeCall('${c.phone}')">Call</button>
+            <button class="reminder" onclick="addReminder(${i})">Reminder</button>
+            <button class="details" onclick="openCustomer(${i})">🔍 View Details</button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function sendWhatsApp(phone) {
+      if (!phone) return alert("No phone number available");
+      window.open(`https://wa.me/${phone}`, '_blank');
+    }
+
+    function makeCall(phone) {
+      if (!phone) return alert("No phone number available");
+      window.location.href = `tel:${phone}`;
+    }
+
+    function addReminder(index) {
+      const reminder = prompt("Enter reminder note for this customer:");
+      if (reminder) {
+        alert(`Reminder added: ${reminder}`);
+        // Save reminder logic here later
+      }
+    }
+
+    function openCustomer(index) {
+      localStorage.setItem('currentCustomerIndex', index);
+      window.location.href = 'customer-details.html';
+    }
+
+    // CSV Export
+    function exportToCSV() {
+      if (customers.length === 0) return alert("No data to export!");
+      const csvContent = "data:text/csv;charset=utf-8," +
+        ["Name,Phone"].join(",") + "\n" +
+        customers.map(c => `${c.name},${c.phone}`).join("\n");
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", "customers.csv");
+      document.body.appendChild(link);
+      link.click();
+    }
+
+    // CSV Import
+    function importFromCSV(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const lines = e.target.result.split("\n").slice(1);
+        lines.forEach(line => {
+          const [name, phone] = line.split(",");
+          if (name && phone) customers.push({ name, phone });
+        });
+        localStorage.setItem('customers', JSON.stringify(customers));
+        renderCustomers();
+      };
+      reader.readAsText(file);
+    }
+
+    renderCustomers();
+  </script>
+
+</body>
+</html>
+
+
+  <div class="btn-group">
+    <button onclick="exportToCSV()">📤 Export CSV</button>
+    <input type="file" id="csvFile" accept=".csv" onchange="importFromCSV(event)">
+    <button onclick="window.location.href='addCustomer.html'">➕ Add Customer</button>
+  </div>
+
+  <div id="customerList"></div>
+
+  <script src="js/customers.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+body {
+  background: #f0f0f0;
+  font-family: "Poppins", sans-serif;
+  text-align: center;
+  margin: 0;
+}
+
+.app-header {
+  background: #2196f3;
+  color: white;
+  padding: 15px;
+  font-size: 22px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.btn {
+  background: #2196f3;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 18px;
+  margin: 10px;
+}
+
+.splash-screen {
+  background: #e0e0e0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.splash-logo {
+  width: 100px;
+  height: 100px;
+}
+
+.splash-text {
+  font-size: 28px;
+  color: #333;
+  margin-top: 15px;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  background: #2196f3;
+  padding: 10px;
+}
+
+.bottom-nav button {
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 22px;
+  margin: 0 10px;
+}

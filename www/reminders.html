@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>SmartCRM Reminders</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f5f8fa;
+      margin: 0;
+    }
+
+    header {
+      background: #007bff;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .reminder-list {
+      padding: 20px;
+    }
+
+    .reminder-card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+
+    .reminder-card h3 {
+      margin: 0;
+      color: #333;
+    }
+
+    .reminder-card p {
+      margin: 5px 0;
+      color: #555;
+    }
+
+    .reminder-card button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .add-btn {
+      position: fixed;
+      bottom: 80px;
+      right: 20px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      font-size: 28px;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      background: #fff;
+      border-top: 1px solid #ccc;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+    }
+
+    .bottom-nav button {
+      background: none;
+      border: none;
+      color: #007bff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .popup {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      display: none;
+    }
+
+    .popup-content {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 400px;
+    }
+
+    .popup-content input, .popup-content textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    .popup-content button {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      background: #007bff;
+      color: white;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+  <header>⏰ Follow-up Reminders</header>
+
+  <div class="reminder-list" id="reminderList"></div>
+
+  <button class="add-btn" onclick="openPopup()">+</button>
+
+  <div class="bottom-nav">
+    <button onclick="goHome()">🏠 Home</button>
+    <button onclick="goAnalytics()">📊 Analytics</button>
+    <button onclick="goSettings()">⚙️ Settings</button>
+    <button onclick="logout()">🚪 Logout</button>
+  </div>
+
+  <div class="popup" id="popup">
+    <div class="popup-content">
+      <h3>Add Reminder</h3>
+      <input type="text" id="rName" placeholder="Customer Name" required>
+      <input type="date" id="rDate" required>
+      <textarea id="rNote" placeholder="Follow-up details..."></textarea>
+      <button onclick="saveReminder()">Save Reminder</button>
+      <button style="margin-top:10px; background:#dc3545;" onclick="closePopup()">Cancel</button>
+    </div>
+  </div>
+
+  <script>
+    if (localStorage.getItem('loggedIn') !== 'true') {
+      window.location.href = 'index.html';
+    }
+
+    const reminderList = document.getElementById('reminderList');
+    const popup = document.getElementById('popup');
+
+    let reminders = JSON.parse(localStorage.getItem('smartcrmReminders')) || [];
+
+    function renderReminders() {
+      reminderList.innerHTML = '';
+      if (reminders.length === 0) {
+        reminderList.innerHTML = '<p style="text-align:center;color:#777;">No reminders added yet.</p>';
+        return;
+      }
+
+      reminders.sort((a,b)=> new Date(a.date) - new Date(b.date));
+
+      reminders.forEach((r, i) => {
+        const card = document.createElement('div');
+        card.className = 'reminder-card';
+        card.innerHTML = `
+          <h3>${r.name}</h3>
+          <p>📅 ${r.date}</p>
+          <p>📝 ${r.note || ''}</p>
+          <button onclick="deleteReminder(${i})">Delete</button>
+        `;
+        reminderList.appendChild(card);
+      });
+    }
+
+    function openPopup() {
+      popup.style.display = 'flex';
+    }
+
+    function closePopup() {
+      popup.style.display = 'none';
+    }
+
+    function saveReminder() {
+      const name = document.getElementById('rName').value;
+      const date = document.getElementById('rDate').value;
+      const note = document.getElementById('rNote').value;
+
+      if (!name || !date) {
+        alert('Please enter customer name and date.');
+        return;
+      }
+
+      reminders.push({ name, date, note });
+      localStorage.setItem('smartcrmReminders', JSON.stringify(reminders));
+      closePopup();
+      renderReminders();
+    }
+
+    function deleteReminder(index) {
+      if (confirm('Delete this reminder?')) {
+        reminders.splice(index, 1);
+        localStorage.setItem('smartcrmReminders', JSON.stringify(reminders));
+        renderReminders();
+      }
+    }
+
+    // Navigation
+    function goHome() { window.location.href = 'home.html'; }
+    function goAnalytics() { window.location.href = 'analytics.html'; }
+    function goSettings() { window.location.href = 'settings.html'; }
+    function logout() {
+      localStorage.removeItem('loggedIn');
+      window.location.href = 'index.html';
+    }
+
+    renderReminders();
+  </script>
+</body>
+</html>

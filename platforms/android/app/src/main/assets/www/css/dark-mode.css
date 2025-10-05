@@ -1,0 +1,127 @@
+/* www/css/dark-mode.css */
+
+/* 1. Define Color Variables */
+:root {
+    /* Main Dark Mode Palette */
+    --color-background: #000000; /* Pure Black */
+    --color-surface: #121212;    /* Dark Surface for Cards/Containers */
+    --color-text-primary: #E0E0E0; 
+    --color-text-secondary: #A0A0A0; 
+    --color-divider: #333333;    
+
+    /* Teal Accent Palette */
+    --color-accent-main: #009688; /* Teal 500 - Primary interactive color */
+    --color-accent-light: #4DB6AC; /* Teal 300 - Hover/Secondary color */
+    --color-accent-contrast: #FFFFFF; 
+
+    /* Animation/Shadow */
+    --shadow-elevation: 0 4px 12px rgba(0, 150, 136, 0.4);
+}
+
+/* Global Styles */
+body {
+    background-color: var(--color-background);
+    color: var(--color-text-primary);
+    font-family: 'Roboto', sans-serif;
+    margin: 0;
+    padding: 10px;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    border-bottom: 1px solid var(--color-divider);
+    margin-bottom: 20px;
+}
+
+/* Container/Card Styles */
+.card-surface {
+    background-color: var(--color-surface);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 10px 0;
+    box-shadow: var(--shadow-elevation);
+    transition: transform 0.3s ease-in-out;
+}
+
+.login-box {
+    width: 90%;
+    max-width: 400px;
+    margin: 100px auto;
+    text-align: center;
+}
+
+/* Dashboard Grid */
+#stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+/* Animated Dashboard Cards */
+.dashboard-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 16px rgba(0, 150, 136, 0.6);
+}
+
+.customer-item {
+    padding: 15px;
+    margin-bottom: 10px;
+}
+
+/* Interactive Elements (Teal Accent) */
+.btn-primary, .fab-button {
+    background-color: var(--color-accent-main);
+    color: var(--color-accent-contrast);
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+/* Floating Action Button (FAB) */
+.fab-button {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    font-size: 30px;
+    line-height: 55px;
+    text-align: center;
+    box-shadow: var(--shadow-elevation);
+    z-index: 1000;
+}
+
+input[type="text"], input[type="email"], input[type="password"], textarea {
+    background-color: var(--color-surface);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-divider);
+    border-radius: 4px;
+    padding: 10px;
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+}
+
+/* SPA Routing */
+.page {
+    transition: opacity 0.3s, transform 0.3s;
+}
+.hidden {
+    display: none;
+    opacity: 0;
+    transform: translateX(100%);
+}
+.active {
+    display: block;
+    opacity: 1;
+    transform: translateX(0);
+}

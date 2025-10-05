@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>SmartCRM Login</title>
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f2f2f2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .login-card {
+      background: #fff;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 85%;
+      max-width: 350px;
+      text-align: center;
+    }
+
+    .login-card img {
+      width: 100px;
+      margin-bottom: 15px;
+    }
+
+    .login-card h2 {
+      color: #007bff;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 90%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+
+    button {
+      width: 95%;
+      padding: 10px;
+      margin-top: 10px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    #resetLink {
+      display: block;
+      margin-top: 15px;
+      color: #007bff;
+      font-size: 14px;
+      cursor: pointer;
+    }
+  </style>
+
+  <!-- ✅ Firebase SDKs (place these at the end of <head>) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js"></script>
+  <script src="js/firebase-init.js"></script>
+</head>
+<body>
+  <div class="login-card">
+    <img src="assets/logo.png" alt="SmartCRM Logo">
+    <h2>SmartCRM Login</h2>
+    <input type="text" id="username" placeholder="Enter Username">
+    <input type="password" id="password" placeholder="Enter Password">
+    <button onclick="login()">Login</button>
+    <span id="resetLink" onclick="openReset()">Reset Password</span>
+    <p id="error" style="color:red; font-size:14px;"></p>
+  </div>
+
+  <script>
+    // ✅ Default credentials (first time use)
+    if (!localStorage.getItem('smartcrmUser')) {
+      localStorage.setItem('smartcrmUser', JSON.stringify({
+        username: 'admin',
+        password: '1234'
+      }));
+    }
+
+    function login() {
+      const u = document.getElementById('username').value.trim();
+      const p = document.getElementById('password').value.trim();
+      const creds = JSON.parse(localStorage.getItem('smartcrmUser'));
+
+      if (u === creds.username && p === creds.password) {
+        localStorage.setItem('loggedIn', 'true');
+        window.location.href = 'home.html';
+      } else {
+        document.getElementById('error').innerText = 'Invalid username or password.';
+      }
+    }
+
+    function openReset() {
+      const confirmReset = confirm("Reset password?\nYou’ll be able to set a new one.");
+      if (confirmReset) {
+        window.location.href = 'settings.html';
+      }
+    }
+  </script>
+</body>
+</html>

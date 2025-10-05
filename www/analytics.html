@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>SmartCRM Analytics</title>
+
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js"></script>
+
+<!-- Firebase Initialization -->
+<script src="js/firebase-init.js"></script>
+
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f8fafc;
+      margin: 0;
+    }
+
+    header {
+      background: #007bff;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      padding: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      padding: 15px;
+      text-align: center;
+    }
+
+    .card h3 {
+      margin: 0;
+      color: #555;
+    }
+
+    .card p {
+      font-size: 24px;
+      font-weight: bold;
+      color: #007bff;
+      margin: 5px 0 0 0;
+    }
+
+    .chart-container {
+      padding: 20px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      background: #fff;
+      border-top: 1px solid #ccc;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+    }
+
+    .bottom-nav button {
+      background: none;
+      border: none;
+      color: #007bff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+  <header>📊 SmartCRM Analytics</header>
+
+  <div class="summary">
+    <div class="card">
+      <h3>Total Customers</h3>
+      <p id="totalCustomers">0</p>
+    </div>
+    <div class="card">
+      <h3>Active</h3>
+      <p id="activeCustomers">0</p>
+    </div>
+    <div class="card">
+      <h3>Inactive</h3>
+      <p id="inactiveCustomers">0</p>
+    </div>
+    <div class="card">
+      <h3>Follow-ups Due</h3>
+      <p id="dueReminders">0</p>
+    </div>
+  </div>
+
+  <div class="chart-container">
+    <canvas id="customerChart"></canvas>
+  </div>
+
+  <div class="bottom-nav">
+    <button onclick="goHome()">🏠 Home</button>
+    <button onclick="goReminders()">⏰ Reminders</button>
+    <button onclick="goSettings()">⚙️ Settings</button>
+    <button onclick="logout()">🚪 Logout</button>
+  </div>
+
+  <script>
+    if (localStorage.getItem('loggedIn') !== 'true') {
+      window.location.href = 'index.html';
+    }
+
+    const customers = JSON.parse(localStorage.getItem('smartcrmCustomers')) || [];
+    const reminders = JSON.parse(localStorage.getItem('smartcrmReminders')) || [];
+
+    const totalCustomers = customers.length;
+    const activeCustomers = customers.filter(c => c.status?.toLowerCase() === 'active').length;
+    const inactiveCustomers = customers.filter(c => c.status?.toLowerCase() === 'inactive').length;
+
+    const today = new Date().toISOString().split('T')[0];
+    const dueReminders = reminders.filter(r => r.date <= today).length;
+
+    document.getElementById('totalCustomers').textContent = totalCustomers;
+    document.getElementById('activeCustomers').textContent = activeCustomers;
+    document.getElementById('inactiveCustomers').textContent = inactiveCustomers;
+    document.getElementById('dueReminders').textContent = dueReminders;
+
+    // 📈 Chart
+    const ctx = document.getElementById('customerChart');
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Active', 'Inactive', 'Pending Follow-ups'],
+        datasets: [{
+          data: [activeCustomers, inactiveCustomers, dueReminders],
+          backgroundColor: ['#28a745', '#dc3545', '#ffc107']
+        }]
+      },
+      options: {
+        plugins: {
+          legend: {
+            position: 'bottom'
+          }
+        }
+      }
+    });
+
+    // Navigation
+    function goHome() { window.location.href = 'home.html'; }
+    function goReminders() { window.location.href = 'reminders.html'; }
+    function goSettings() { window.location.href = 'settings.html'; }
+    function logout() {
+      localStorage.removeItem('loggedIn');
+      window.location.href = 'index.html';
+    }
+  </script>
+</body>
+</html>

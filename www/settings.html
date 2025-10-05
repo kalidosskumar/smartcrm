@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>SmartCRM Settings</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f7f9fb;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background: #007bff;
+      color: #fff;
+      text-align: center;
+      padding: 15px;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .section {
+      padding: 20px;
+    }
+
+    h2 {
+      color: #444;
+      border-left: 4px solid #007bff;
+      padding-left: 10px;
+    }
+
+    input[type="password"],
+    input[type="file"] {
+      width: 100%;
+      padding: 8px;
+      margin: 8px 0 15px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    button {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #007bff;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button.danger { background: #dc3545; }
+    button.warning { background: #ffc107; color: #000; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      background: #fff;
+      border-top: 1px solid #ccc;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+    }
+
+    .bottom-nav button {
+      background: none;
+      border: none;
+      color: #007bff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>⚙️ SmartCRM Settings</header>
+
+  <div class="section">
+    <h2>🔐 Change Password</h2>
+    <input type="password" id="oldPass" placeholder="Enter old password" />
+    <input type="password" id="newPass" placeholder="Enter new password" />
+    <button onclick="changePassword()">Update Password</button>
+
+    <h2>📤 Export / Import Data</h2>
+    <button class="warning" onclick="exportData()">Export CSV</button>
+    <input type="file" id="importFile" accept=".csv" onchange="importData(event)" />
+    
+    <h2>🧹 Reset Data</h2>
+    <button class="danger" onclick="clearCustomers()">Clear All Customers</button>
+    <button class="danger" onclick="resetApp()">Full App Reset</button>
+  </div>
+
+  <div class="bottom-nav">
+    <button onclick="goHome()">🏠 Home</button>
+    <button onclick="goReminders()">⏰ Reminders</button>
+    <button onclick="goSettings()">⚙️ Settings</button>
+    <button onclick="logout()">🚪 Logout</button>
+  </div>
+
+  <script>
+    if (localStorage.getItem('loggedIn') !== 'true') {
+      window.location.href = 'index.html';
+    }
+
+    function changePassword() {
+      const oldPass = document.getElementById('oldPass').value;
+      const newPass = document.getElementById('newPass').value;
+      const storedPass = localStorage.getItem('smartcrmPassword') || 'admin123';
+
+      if (oldPass !== storedPass) {
+        alert('❌ Old password incorrect');
+        return;
+      }
+
+      if (newPass.trim().length < 4) {
+        alert('⚠️ New password must be at least 4 characters');
+        return;
+      }
+
+      localStorage.setItem('smartcrmPassword', newPass);
+      alert('✅ Password updated successfully!');
+      document.getElementById('oldPass').value = '';
+      document.getElementById('newPass').value = '';
+    }
+
+    function clearCustomers() {
+      if (confirm('⚠️ Delete all customer records?')) {
+        localStorage.removeItem('smartcrmCustomers');
+        alert('✅ All customers removed.');
+      }
+    }
+
+    function resetApp() {
+      if (confirm('⚠️ Reset SmartCRM app to factory state?')) {
+        localStorage.clear();
+        alert('App reset complete. Please restart.');
+        window.location.href = 'index.html';
+      }
+    }
+
+    function exportData() {
+      const data = JSON.parse(localStorage.getItem('smartcrmCustomers')) || [];
+      if (data.length === 0) {
+        alert('No data to export');
+        return;
+      }
+
+      let csv = 'Name,Phone,Email,Status,Last Contact\n';
+      data.forEach(c => {
+        csv += `${c.name || ''},${c.phone || ''},${c.email || ''},${c.status || ''},${c.lastContact || ''}\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'smartcrm_customers.csv';
+      link.click();
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const lines = e.target.result.split('\n').slice(1);
+        const customers = lines
+          .map(l => l.split(','))
+          .filter(a => a.length >= 2)
+          .map(a => ({
+            name: a[0],
+            phone: a[1],
+            email: a[2] || '',
+            status: a[3] || '',
+            lastContact: a[4] || ''
+          }));
+        localStorage.setItem('smartcrmCustomers', JSON.stringify(customers));
+        alert('✅ Import successful!');
+      };
+      reader.readAsText(file);
+    }
+
+    function goHome() { window.location.href = 'home.html'; }
+    function goReminders() { window.location.href = 'reminders.html'; }
+    function goSettings() { window.location.href = 'settings.html'; }
+    function logout() {
+      localStorage.removeItem('loggedIn');
+      window.location.href = 'index.html';
+    }
+  </script>
+</body>
+</html>
